@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { CheckCircle, Circle, Play, Trophy } from "lucide-react"
@@ -15,12 +17,21 @@ const skillData = [
 ];
 
 export default function DashboardPage() {
+  const router = useRouter()
+
+  useEffect(() => {
+    const token = localStorage.getItem("token")
+    if (!token) {
+      router.push("/login")
+    }
+  }, [router])
+
   return (
     <div className="container mx-auto p-6 space-y-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Welcome back, Student!</h1>
-          <p className="text-slate-500">You're on track to become an SDE at Amazon in 65 days.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Welcome back, Student!</h1>
+          <p className="text-muted-foreground">You're on track to become an SDE at Amazon in 65 days.</p>
         </div>
         <div className="flex gap-2">
           <Button>Resume Learning</Button>

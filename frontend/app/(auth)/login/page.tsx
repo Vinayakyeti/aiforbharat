@@ -14,10 +14,12 @@ export default function LoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    // Simulate API call
     setTimeout(() => {
       setLoading(false)
-      router.push("/dashboard")
+      // Set a mock token to trigger logged-in state in Navbar
+      localStorage.setItem("token", "mock-token-123")
+      // Force a navigation which will remount components or trigger state checks
+      window.location.href = "/dashboard"
     }, 1500)
   }
 

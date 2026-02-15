@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CheckCircle, Circle, Clock, Lock, Play, ChevronDown, ChevronUp } from "lucide-react"
@@ -70,7 +71,15 @@ const roadmapData = [
 ]
 
 export default function RoadmapPage() {
+  const router = useRouter()
   const [expandedMilestone, setExpandedMilestone] = useState<string | null>("m2");
+
+  useEffect(() => {
+    const token = localStorage.getItem("token")
+    if (!token) {
+      router.push("/login")
+    }
+  }, [router])
 
   const toggleMilestone = (id: string) => {
     setExpandedMilestone(expandedMilestone === id ? null : id);
@@ -80,8 +89,8 @@ export default function RoadmapPage() {
     <div className="container mx-auto max-w-4xl p-6 space-y-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Your Learning Roadmap</h1>
-          <p className="text-slate-500">Target Role: SDE at Amazon • Estimated Completion: 12 Weeks</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Your Learning Roadmap</h1>
+          <p className="text-muted-foreground">Target Role: SDE at Amazon • Estimated Completion: 12 Weeks</p>
         </div>
         <Button variant="outline" className="gap-2">
           <Clock className="h-4 w-4" />
@@ -100,82 +109,103 @@ export default function RoadmapPage() {
               {/* Timeline Dot */}
               <div
                 className={cn(
-                  "absolute -left-[9px] top-6 h-5 w-5 rounded-full border-4 transition-colors",
-                  isCompleted ? "border-green-500 bg-white" :
-                  isInProgress ? "border-blue-500 bg-white" :
-                  "border-slate-300 bg-slate-100"
+                  "absolute -left-[9px] top-6 h-5 w-5 rounded-full border-4 transition-colors z-10",
+                  // Timeline Dot
+                  milestone.status === "completed" ? "border-purple-600 bg-background" : // Purple for completed
+                  milestone.status === "in-progress" ? "border-orange-500 bg-background" : // Orange for progress
+                  "border-muted bg-muted"
                 )}
               />
 
               {/* Card */}
-              <Card className={cn("transition-all", isInProgress && "ring-2 ring-blue-100 shadow-md")}>
-                <CardHeader className="cursor-pointer pb-2" onClick={() => toggleMilestone(milestone.id)}>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
+              <div
+                  className={cn(
+                    "mb-8 rounded-lg border bg-card text-card-foreground shadow-sm transition-all",
+                    milestone.status === "in-progress" && "ring-2 ring-orange-200 dark:ring-orange-900 shadow-md"
+                  )}
+              >
+                <div className="p-6 cursor-pointer" onClick={() => toggleMilestone(milestone.id)}>
+                   <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 mb-2">
                         <span className={cn(
-                          "text-xs font-semibold px-2 py-0.5 rounded",
-                          isCompleted ? "bg-green-100 text-green-700" :
-                          isInProgress ? "bg-blue-100 text-blue-700" :
-                          "bg-slate-100 text-slate-600"
+                          "text-xs font-semibold px-2.5 py-0.5 rounded-full border",
+                          milestone.status === "completed" ? "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800" :
+                          milestone.status === "in-progress" ? "bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800" :
+                          "bg-muted text-muted-foreground border-transparent"
                         )}>
                           {milestone.weeks}
                         </span>
-                        {isCompleted && <CheckCircle className="h-4 w-4 text-green-600" />}
-                        {isLocked && <Lock className="h-4 w-4 text-slate-400" />}
+                        {milestone.status === "completed" && <CheckCircle className="h-4 w-4 text-purple-600 dark:text-purple-400" />}
+                        {milestone.status === "locked" && <Lock className="h-4 w-4 text-muted-foreground" />}
                       </div>
-                      <CardTitle className={cn(isLocked ? "text-slate-500" : "text-slate-900")}>
+                      <h3 className={cn("text-lg font-semibold leading-none tracking-tight", milestone.status === "locked" ? "text-muted-foreground" : "text-foreground")}>
                         {milestone.title}
-                      </CardTitle>
-                      <CardDescription>{milestone.description}</CardDescription>
+                      </h3>
+                      <p className="text-sm text-muted-foreground">{milestone.description}</p>
                     </div>
-                    <Button variant="ghost" size="sm">
+                     <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
                       {expandedMilestone === milestone.id ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                     </Button>
                   </div>
-                  {isInProgress && (
-                     <div className="mt-4 w-full bg-slate-100 rounded-full h-2">
-                       <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${milestone.progress}%` }}></div>
-                     </div>
+                   {milestone.status === "in-progress" && (
+                    <div className="mt-4 space-y-2">
+                       <div className="flex justify-between text-xs text-muted-foreground">
+                         <span>Progress</span>
+                         <span>{milestone.progress}%</span>
+                       </div>
+                       <div className="w-full bg-secondary rounded-full h-2">
+                         <div className="bg-orange-500 h-2 rounded-full transition-all" style={{ width: `${milestone.progress}%` }}></div>
+                       </div>
+                    </div>
                   )}
-                </CardHeader>
+                </div>
                 
                 {expandedMilestone === milestone.id && (
-                  <CardContent className="pt-0">
-                    <div className="mt-4 space-y-2">
-                      <h4 className="text-sm font-medium text-slate-900">Modules</h4>
+                  <div className="px-6 pb-6 pt-0">
+                    <div className="space-y-4">
+                      <h4 className="text-sm font-medium text-foreground">Modules</h4>
                       <div className="space-y-2">
-                        {milestone.modules.map((module) => (
-                          <div key={module.id} className="flex items-center justify-between p-3 rounded-md bg-slate-50 border border-slate-100">
+                        {milestone.modules.map((module: any) => (
+                           <div key={module.id} className="group flex items-center justify-between p-3 rounded-md bg-muted/50 border border-transparent hover:border-border transition-colors">
                              <div className="flex items-center gap-3">
                                 {module.status === "completed" ? (
-                                  <CheckCircle className="h-4 w-4 text-green-600" />
+                                  <CheckCircle className="h-4 w-4 text-purple-600 dark:text-purple-400 shrink-0" />
                                 ) : module.status === "locked" ? (
-                                  <Lock className="h-4 w-4 text-slate-300" />
+                                  <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
                                 ) : (
-                                  <Circle className="h-4 w-4 text-blue-500" />
+                                  <Circle className="h-4 w-4 text-orange-500 shrink-0" />
                                 )}
-                                <span className={cn("text-sm", module.status === "completed" && "text-slate-500 line-through", module.status === "locked" && "text-slate-400")}>
+                                <span className={cn("text-sm font-medium", module.status === "completed" && "text-muted-foreground line-through decoration-muted-foreground/50", module.status === "locked" && "text-muted-foreground")}>
                                   {module.title}
                                 </span>
                              </div>
-                             {module.status !== "locked" && module.status !== "completed" && (
-                               <Button size="sm" variant="default" className="h-7 text-xs">
-                                 Start <Play className="ml-1 h-3 w-3" />
-                               </Button>
-                             )}
-                              {module.status === "completed" && (
-                               <Button size="sm" variant="ghost" className="h-7 text-xs text-green-600 hover:text-green-700">
-                                 Review
-                               </Button>
-                             )}
+                             
+                             <div className="flex items-center gap-2">
+                               {module.type && (
+                                 <span className="hidden sm:inline-block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground bg-background px-2 py-0.5 rounded border">
+                                   {module.type}
+                                 </span>
+                               )}
+                               
+                               {module.status !== "locked" && module.status !== "completed" && (
+                                 <Button size="sm" variant="default" className="h-7 text-xs bg-orange-600 hover:bg-orange-700 text-white border-0">
+                                   Start <Play className="ml-1 h-3 w-3" />
+                                 </Button>
+                               )}
+                                {module.status === "completed" && (
+                                 <Button size="sm" variant="ghost" className="h-7 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-900/20">
+                                   Review
+                                 </Button>
+                               )}
+                             </div>
                           </div>
                         ))}
                       </div>
                     </div>
-                  </CardContent>
+                  </div>
                 )}
-              </Card>
+              </div>
             </div>
           )
         })}
