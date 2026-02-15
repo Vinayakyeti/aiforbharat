@@ -24,12 +24,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <div className="flex justify-center mb-4">
-            <Link href="/" className="flex items-center gap-2 text-xl font-bold text-slate-900">
-              <BookOpen className="h-6 w-6 text-blue-600" />
+            <Link href="/" className="flex items-center gap-2 text-xl font-bold text-foreground">
+              <BookOpen className="h-6 w-6 text-blue-600 dark:text-blue-400" />
               <span>CampusToHire</span>
             </Link>
           </div>
